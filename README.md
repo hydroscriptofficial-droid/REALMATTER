@@ -50,3 +50,22 @@ Not yet implemented:
 
 This version is a simulation foundation, not yet a complete
 physics simulator or Android APK.
+
+## Particle Pool v0.3 initial stage
+
+Implemented:
+
+- Structure-of-Arrays particle storage
+- Fixed-capacity allocation
+- Create and destroy operations
+- Generation-checked particle handles
+- Particle snapshots
+- Validated position, velocity, and mass updates
+- Capacity and active-count statistics
+- Dedicated Particle Pool unit tests
+
+Initial test capacity: 4,096 particles is the planned engine default,
+while the current tests use smaller capacities to verify boundaries.
+
+The Particle Pool is currently an independent engine subsystem.
+It is not yet connected to the World or a physics solver.

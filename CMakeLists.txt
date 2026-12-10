@@ -14,6 +14,7 @@ add_library(realmatter_core STATIC
     engine/core/FixedTimestep.cpp
     engine/world/Chunk.cpp
     engine/world/World.cpp
+    engine/particles/ParticlePool.cpp
 )
 
 target_include_directories(realmatter_core
@@ -48,5 +49,18 @@ if(BUILD_TESTING)
     add_test(
         NAME REALMATTER_Core_Tests
         COMMAND realmatter_tests
+    )
+
+    add_executable(realmatter_particle_tests
+        tests/test_particle_pool.cpp
+    )
+
+    target_link_libraries(realmatter_particle_tests
+        PRIVATE realmatter_core
+    )
+
+    add_test(
+        NAME REALMATTER_ParticlePool_Tests
+        COMMAND realmatter_particle_tests
     )
 endif()
