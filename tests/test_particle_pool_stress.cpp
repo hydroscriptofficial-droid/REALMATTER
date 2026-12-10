@@ -52,6 +52,12 @@ void testFill4096Particles() {
         "All 4096 slots are active"
     );
 
+    check(
+        stats.bytes_per_particle_slot == 37 &&
+        stats.estimated_payload_bytes == 4096u * 37u,
+        "Memory estimate for 4096 particle slots"
+    );
+
     const auto extra = pool.create(0, 0, 0, 0, 1, 1);
 
     check(

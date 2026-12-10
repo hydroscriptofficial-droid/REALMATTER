@@ -30,6 +30,17 @@ void testInitialCapacity() {
     );
 }
 
+void testMemoryAccounting() {
+    realmatter::ParticlePool pool(4);
+    const auto stats = pool.stats();
+
+    check(
+        stats.bytes_per_particle_slot == 37 &&
+        stats.estimated_payload_bytes == 148,
+        "Memory accounting for four particle slots"
+    );
+}
+
 void testCreateAndRead() {
     realmatter::ParticlePool pool(4);
 
@@ -211,6 +222,7 @@ int main() {
     std::cout << "REALMATTER PARTICLE POOL TESTS\n";
 
     testInitialCapacity();
+    testMemoryAccounting();
     testCreateAndRead();
     testCapacityLimit();
     testInvalidCreation();

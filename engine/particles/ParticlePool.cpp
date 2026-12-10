@@ -169,10 +169,27 @@ bool ParticlePool::validHandle(ParticleHandle handle) const {
 }
 
 ParticlePoolStats ParticlePool::stats() const {
+    constexpr std::size_t bytes_per_slot =
+        sizeof(float) * 5 +
+        sizeof(std::uint32_t) +
+        sizeof(std::uint64_t) +
+        sizeof(std::uint8_t) +
+        sizeof(std::uint32_t);
+
+    const std::size_t capacity = active_.size();
+
+    const std::size_t estimated_bytes =
+        capacity > std::numeric_limits<std::size_t>::max()
+                       / bytes_per_slot
+            ? std::numeric_limits<std::size_t>::max()
+            : capacity * bytes_per_slot;
+
     return ParticlePoolStats{
-        active_.size(),
+        capacity,
         active_count_,
-        free_indices_.size()
+        free_indices_.size(),
+        bytes_per_slot,
+        estimated_bytes
     };
 }
 

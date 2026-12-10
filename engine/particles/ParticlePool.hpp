@@ -25,6 +25,8 @@ struct ParticlePoolStats {
     std::size_t capacity = 0;
     std::size_t active = 0;
     std::size_t available = 0;
+    std::size_t bytes_per_particle_slot = 0;
+    std::size_t estimated_payload_bytes = 0;
 };
 
 class ParticlePool {

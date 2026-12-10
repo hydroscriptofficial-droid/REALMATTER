@@ -84,3 +84,14 @@ Additional validation:
 
 The stress test validates lifecycle and capacity behavior.
 It does not claim a target FPS or benchmark performance.
+
+
+## Particle Pool v0.3.2 memory accounting
+
+The Particle Pool reports:
+- Bytes per particle slot.
+- Estimated payload bytes for the configured capacity.
+- Saturation at the maximum `size_t` value if multiplication would overflow.
+
+The estimate covers array payload only. It excludes allocator metadata,
+vector objects, and memory used by other engine systems.
