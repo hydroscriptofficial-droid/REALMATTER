@@ -69,3 +69,18 @@ while the current tests use smaller capacities to verify boundaries.
 
 The Particle Pool is currently an independent engine subsystem.
 It is not yet connected to the World or a physics solver.
+
+## Particle Pool v0.3.1 validation
+
+Additional validation:
+
+- Fill all 4,096 configured test slots.
+- Reject allocation beyond capacity.
+- Read the first and last particle.
+- Destroy all active particles.
+- Reject double destruction.
+- Repeat create/destroy cycles 100 times.
+- Confirm the pool returns to its original empty state.
+
+The stress test validates lifecycle and capacity behavior.
+It does not claim a target FPS or benchmark performance.

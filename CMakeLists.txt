@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.22)
 
 project(REALMATTER
-    VERSION 0.2.0
+    VERSION 0.3.1
     LANGUAGES CXX
 )
 
@@ -21,6 +21,7 @@ target_include_directories(realmatter_core
     PUBLIC
         engine/core
         engine/world
+        engine/particles
 )
 
 target_compile_options(realmatter_core PRIVATE
@@ -62,5 +63,18 @@ if(BUILD_TESTING)
     add_test(
         NAME REALMATTER_ParticlePool_Tests
         COMMAND realmatter_particle_tests
+    )
+
+    add_executable(realmatter_particle_stress_tests
+        tests/test_particle_pool_stress.cpp
+    )
+
+    target_link_libraries(realmatter_particle_stress_tests
+        PRIVATE realmatter_core
+    )
+
+    add_test(
+        NAME REALMATTER_ParticlePool_Stress_Tests
+        COMMAND realmatter_particle_stress_tests
     )
 endif()
