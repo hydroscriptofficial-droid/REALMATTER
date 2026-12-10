@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.22)
 
 project(REALMATTER
-    VERSION 0.1.0
+    VERSION 0.2.0
     LANGUAGES CXX
 )
 
@@ -11,10 +11,21 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 add_library(realmatter_core STATIC
     engine/core/Engine.cpp
+    engine/core/FixedTimestep.cpp
+    engine/world/Chunk.cpp
+    engine/world/World.cpp
 )
 
 target_include_directories(realmatter_core
-    PUBLIC engine/core
+    PUBLIC
+        engine/core
+        engine/world
+)
+
+target_compile_options(realmatter_core PRIVATE
+    -Wall
+    -Wextra
+    -Wpedantic
 )
 
 add_executable(realmatter
@@ -22,3 +33,20 @@ add_executable(realmatter
 )
 
 target_link_libraries(realmatter PRIVATE realmatter_core)
+
+include(CTest)
+
+if(BUILD_TESTING)
+    add_executable(realmatter_tests
+        tests/test_engine.cpp
+    )
+
+    target_link_libraries(realmatter_tests
+        PRIVATE realmatter_core
+    )
+
+    add_test(
+        NAME REALMATTER_Core_Tests
+        COMMAND realmatter_tests
+    )
+endif()

@@ -2,42 +2,51 @@
 
 **REAL Physics. Real Matter. Real Simulation.**
 
-REALMATTER is an Android-first 2D physics sandbox.
+Android-first 2D physics sandbox.
 
-## Project
+## Platform
 
-- Platform: Android 12+
-- Language: C++17
-- Build system: CMake
-- Rendering target: OpenGL ES 3.0+
-- World: 2D sandbox with 8 simulation chunks
-- Memory budget: 2 GB hard process limit
+- Android 12+
+- C++17
+- CMake
+- OpenGL ES 3.0+ (planned rendering backend)
+- 8 simulation chunks
+- 2 GB hard process memory budget
 
-## Architecture
+## Engine v0.2
 
-The engine is divided into independent systems:
+Implemented:
 
-- Core
-- Physics
-- Pressure
-- Thermal
-- Particles
-- Elements
-- Chunks
-- Memory
+- Fixed timestep simulation clock
+- 60 Hz default simulation rate
+- Frame-time input validation
+- Explicit reporting of discarded frame time
+- Retained simulation backlog when step budget is reached
+- World Manager
+- Exactly 8 chunks
+- All chunks receive every simulation step
+- Automated core tests
+
+Not yet implemented:
+
+- Particle physics
+- Pressure solver
+- Thermal solver
+- Material interactions
 - Rendering
-- Visualization
+- Android application lifecycle
 
-## Development
+## Build
 
-The initial C++ core is a development skeleton.
-It is not yet a complete Android application or physics simulator.
-
-Build with CMake:
-
-    cmake -S . -B build -G Ninja
+    cmake -S . -B build -G Ninja -DBUILD_TESTING=ON
     cmake --build build
+    ctest --test-dir build --output-on-failure
 
-Run the native Termux smoke test:
+## Run
 
     ./build/realmatter
+
+## Design note
+
+This version is a simulation foundation, not yet a complete
+physics simulator or Android APK.
