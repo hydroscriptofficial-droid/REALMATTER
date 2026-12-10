@@ -6,11 +6,34 @@
 
 namespace realmatter {
 
-ParticlePool::ParticlePool(std::size_t capacity) {
+ParticlePool::ParticlePool(std::size_t capacity)
+    : ParticlePool(
+          capacity,
+          std::numeric_limits<std::size_t>::max()
+      ) {}
+
+ParticlePool::ParticlePool(
+    std::size_t capacity,
+    std::size_t memory_budget_bytes
+) {
     if (capacity == 0 ||
         capacity > std::numeric_limits<std::uint32_t>::max()) {
         throw std::invalid_argument(
             "ParticlePool capacity is outside supported range"
+        );
+    }
+
+    std::size_t required_bytes = 0;
+
+    if (!calculatePayloadBytes(capacity, required_bytes)) {
+        throw std::length_error(
+            "ParticlePool memory estimate overflow"
+        );
+    }
+
+    if (required_bytes > memory_budget_bytes) {
+        throw std::length_error(
+            "ParticlePool exceeds memory budget"
         );
     }
 
@@ -168,27 +191,37 @@ bool ParticlePool::validHandle(ParticleHandle handle) const {
            generation_[handle.index] == handle.generation;
 }
 
-ParticlePoolStats ParticlePool::stats() const {
+bool ParticlePool::calculatePayloadBytes(
+    std::size_t capacity,
+    std::size_t& output_bytes
+) noexcept {
+    output_bytes = 0;
+
     constexpr std::size_t bytes_per_slot =
-        sizeof(float) * 5 +
-        sizeof(std::uint32_t) +
-        sizeof(std::uint64_t) +
-        sizeof(std::uint8_t) +
-        sizeof(std::uint32_t);
+        bytesPerParticleSlot();
 
+    if (capacity >
+        std::numeric_limits<std::size_t>::max() / bytes_per_slot) {
+        return false;
+    }
+
+    output_bytes = capacity * bytes_per_slot;
+    return true;
+}
+
+ParticlePoolStats ParticlePool::stats() const {
     const std::size_t capacity = active_.size();
+    std::size_t estimated_bytes = 0;
 
-    const std::size_t estimated_bytes =
-        capacity > std::numeric_limits<std::size_t>::max()
-                       / bytes_per_slot
-            ? std::numeric_limits<std::size_t>::max()
-            : capacity * bytes_per_slot;
+    if (!calculatePayloadBytes(capacity, estimated_bytes)) {
+        estimated_bytes = std::numeric_limits<std::size_t>::max();
+    }
 
     return ParticlePoolStats{
         capacity,
         active_count_,
         free_indices_.size(),
-        bytes_per_slot,
+        bytesPerParticleSlot(),
         estimated_bytes
     };
 }

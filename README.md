@@ -95,3 +95,16 @@ The Particle Pool reports:
 
 The estimate covers array payload only. It excludes allocator metadata,
 vector objects, and memory used by other engine systems.
+
+## Particle Pool v0.3.3 memory budget guard
+
+Implemented:
+- Optional byte budget for ParticlePool construction.
+- Rejects a capacity when its estimated payload exceeds the budget.
+- Rejects payload-size arithmetic overflow before allocation.
+- Preserves the original constructor for existing callers.
+- Tests below-budget, exact-budget, and overflow cases.
+
+The budget applies to estimated array payload, not exact process RAM.
+Allocator metadata, vector objects, allocator over-allocation, and other
+engine systems are outside this estimate.

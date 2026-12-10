@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.22)
 
 project(REALMATTER
-    VERSION 0.3.1
+    VERSION 0.3.3
     LANGUAGES CXX
 )
 

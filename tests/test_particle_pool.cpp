@@ -41,6 +41,54 @@ void testMemoryAccounting() {
     );
 }
 
+void testMemoryBudgetGuard() {
+    bool rejected_below_budget = false;
+    bool accepted_exact_budget = false;
+
+    try {
+        realmatter::ParticlePool pool(4, 147);
+    } catch (const std::length_error&) {
+        rejected_below_budget = true;
+    }
+
+    try {
+        realmatter::ParticlePool pool(4, 148);
+        accepted_exact_budget = pool.stats().capacity == 4;
+    } catch (...) {
+        accepted_exact_budget = false;
+    }
+
+    check(
+        rejected_below_budget && accepted_exact_budget,
+        "Memory budget rejects insufficient budget and accepts exact budget"
+    );
+}
+
+void testPayloadByteCalculation() {
+    std::size_t bytes = 999;
+
+    const bool valid =
+        realmatter::ParticlePool::calculatePayloadBytes(4096, bytes);
+
+    check(
+        valid && bytes == 4096u * 37u,
+        "Payload byte calculation for 4096 slots"
+    );
+
+    bytes = 999;
+
+    const bool overflow =
+        realmatter::ParticlePool::calculatePayloadBytes(
+            std::numeric_limits<std::size_t>::max(),
+            bytes
+        );
+
+    check(
+        !overflow && bytes == 0,
+        "Payload byte calculation safely rejects overflow"
+    );
+}
+
 void testCreateAndRead() {
     realmatter::ParticlePool pool(4);
 
@@ -223,6 +271,8 @@ int main() {
 
     testInitialCapacity();
     testMemoryAccounting();
+    testMemoryBudgetGuard();
+    testPayloadByteCalculation();
     testCreateAndRead();
     testCapacityLimit();
     testInvalidCreation();

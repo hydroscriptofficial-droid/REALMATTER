@@ -33,6 +33,24 @@ class ParticlePool {
 public:
     explicit ParticlePool(std::size_t capacity);
 
+    ParticlePool(
+        std::size_t capacity,
+        std::size_t memory_budget_bytes
+    );
+
+    static constexpr std::size_t bytesPerParticleSlot() noexcept {
+        return sizeof(float) * 5 +
+               sizeof(std::uint32_t) +
+               sizeof(std::uint64_t) +
+               sizeof(std::uint8_t) +
+               sizeof(std::uint32_t);
+    }
+
+    static bool calculatePayloadBytes(
+        std::size_t capacity,
+        std::size_t& output_bytes
+    ) noexcept;
+
     std::optional<ParticleHandle> create(
         float x,
         float y,
