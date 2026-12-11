@@ -29,10 +29,15 @@ jobs:
           distribution: temurin
           java-version: "17"
       - uses: android-actions/setup-android@v3
+        with:
+          api-level: 34
+          build-tools: "34.0.0"
       - name: Build Simple Unsigned APK
         run: bash android_apk/build_simple_apk.sh
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: REALMATTER-v2.0.0-simple-apk
           path: build-apk/*.apk
+          if-no-files-found: ignore
