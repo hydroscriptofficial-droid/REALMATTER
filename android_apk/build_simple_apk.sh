@@ -4,6 +4,7 @@ set -euo pipefail
 # Simple APK builder for REALMATTER v2.0.0 (uses Android SDK build-tools/platform + javac/d8/aapt2/apksigner if present)
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 OUT_DIR="${ROOT_DIR}/build-apk"
+rm -rf "${OUT_DIR}/gen" "${OUT_DIR}/obj" "${OUT_DIR}/dex"
 mkdir -p "${OUT_DIR}/gen" "${OUT_DIR}/obj" "${OUT_DIR}/dex"
 
 echo "[REALMATTER v2.0.0] Simple APK workspace prepared at ${OUT_DIR}"
@@ -35,11 +36,12 @@ if [[ -x "${AAPT2}" && -x "${D8}" && -x "${ZIPALIGN}" ]]; then
     --java "${OUT_DIR}/gen" \
     "${OUT_DIR}/obj/"*.flat
 
-  javac -source 17 -target 17 -cp "${PLATFORM_JAR}" -d "${OUT_DIR}/obj" \
-    "${ROOT_DIR}/android_apk/src/com/realmatter/v2/MainActivity.java" \
-    "${OUT_DIR}/gen/com/realmatter/v2/R.java"
+  mapfile -t JAVA_FILES < <(find "${ROOT_DIR}/android_apk/src" "${OUT_DIR}/gen" -name "*.java")
+  javac --release 17 -cp "${PLATFORM_JAR}" -d "${OUT_DIR}/obj" "${JAVA_FILES[@]}"
 
-  "${D8}" --android-platform "${PLATFORM_JAR}" --output "${OUT_DIR}/dex" "${OUT_DIR}/obj/com/realmatter/v2/"*.class
+  mapfile -t CLASS_FILES < <(find "${OUT_DIR}/obj" -name "*.class")
+  "${D8}" --lib "${PLATFORM_JAR}" --output "${OUT_DIR}/dex" "${CLASS_FILES[@]}"
+
   cp "${OUT_DIR}/base.apk" "${OUT_DIR}/unaligned.apk"
   (cd "${OUT_DIR}/dex" && zip -q -u "${OUT_DIR}/unaligned.apk" classes.dex)
   "${ZIPALIGN}" -f -p 4 "${OUT_DIR}/unaligned.apk" "${OUT_DIR}/REALMATTER-v2.0.0-simple.apk"
