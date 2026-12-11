@@ -1,0 +1,38 @@
+name: REALMATTER v2.0.0 CI & Simple APK
+
+on:
+  push:
+    branches: [ main, master, "**" ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  cpp-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure CMake
+        run: cmake -S . -B build -DRM_BUILD_TESTS=ON
+      - name: Build & Run CTest
+        run: |
+          cmake --build build -j$(nproc)
+          ctest --test-dir build --output-on-failure
+
+  simple-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup JDK & Android SDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v3
+      - name: Build Simple Unsigned APK
+        run: bash android_apk/build_simple_apk.sh
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: REALMATTER-v2.0.0-simple-apk
+          path: build-apk/*.apk

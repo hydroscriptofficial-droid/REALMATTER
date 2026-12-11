@@ -1,0 +1,15 @@
+build/
+build-apk/
+*.apk
+*.aab
+*.apks
+*.keystore
+*.jks
+local.properties
+.gradle/
+.cxx/
+*.o
+*.a
+*.so
+*.dylib
+*.exe
