@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # REALMATTER (RM) — v2.0.0 GitHub Release + Simple APK Test Build
 
 Modular C++17 particle simulation engine designed for **Android + Termux** (CMake + Clang/GCC, zero external dependencies).
@@ -27,3 +28,6 @@ bash android_apk/build_simple_apk.sh
 ## Memory Accounting Note
 `MemoryBudget` tracks **estimated particle payload memory** (`sizeof(ParticleSlot)` per slot).
 It does **not** include OS page overhead, allocator headers, container control structures, `SpatialGrid` storage, `MaterialTable` entries, snapshot/undo/redo buffers, or GUI framebuffer memory.
+=======
+Hello 
+>>>>>>> origin/main
