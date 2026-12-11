@@ -23,21 +23,28 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Setup JDK & Android SDK
+      - name: Setup JDK 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
-      - uses: android-actions/setup-android@v3
-        with:
-          api-level: 34
-          build-tools: "34.0.0"
-      - name: Build Simple Unsigned APK
-        run: bash android_apk/build_simple_apk.sh
+      - name: Verify Android SDK & Build Simple APK
+        run: |
+          export ANDROID_HOME="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          export ANDROID_SDK_ROOT="${ANDROID_HOME}"
+          if [[ -z "$(find "${ANDROID_HOME}/platforms" -name "android.jar" 2>/dev/null)" || -z "$(find "${ANDROID_HOME}/build-tools" -maxdepth 1 -mindepth 1 2>/dev/null)" ]]; then
+            SDKMANAGER="$(find "${ANDROID_HOME}/cmdline-tools" -name "sdkmanager" 2>/dev/null | sort | tail -n 1)"
+            yes | "${SDKMANAGER}" --licenses >/dev/null || true
+            "${SDKMANAGER}" "platforms;android-34" "build-tools;34.0.0"
+          fi
+          mkdir -p build-apk
+          keytool -genkeypair -v -keystore build-apk/debug.keystore \
+            -storepass android -alias androiddebugkey -keypass android \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=Android Debug,O=Android,C=US"
+          bash android_apk/build_simple_apk.sh
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
-        if: always()
         with:
           name: REALMATTER-v2.0.0-simple-apk
           path: build-apk/*.apk
-          if-no-files-found: ignore
