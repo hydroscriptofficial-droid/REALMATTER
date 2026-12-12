@@ -62,8 +62,7 @@ void applyCohesionAndSettling(EngineContext& c, float dt) {
     const auto& grid = c.world.grid();
     const std::size_t cap = pool.capacity();
 
-    std::vector<rm::particles::SlotIndex> neighbors;
-    neighbors.reserve(32);
+    rm::particles::SlotIndex neighbors[24]{};
 
     for (std::size_t i = 0; i < cap; ++i) {
         const auto idx = static_cast<rm::particles::SlotIndex>(i);
@@ -76,8 +75,7 @@ void applyCohesionAndSettling(EngineContext& c, float dt) {
             continue;
         }
 
-        neighbors.clear();
-        grid.queryRadius(p->x, p->y, 2.4f, neighbors, 24);
+        const std::size_t neighborCount = grid.queryRadius(p->x, p->y, 2.4f, neighbors, 24);
 
         float pullX = 0.0f;
         float pullY = 0.0f;
@@ -85,7 +83,8 @@ void applyCohesionAndSettling(EngineContext& c, float dt) {
         float avgVy = 0.0f;
         int sameCount = 0;
 
-        for (const auto nIdx : neighbors) {
+        for (std::size_t n = 0; n < neighborCount; ++n) {
+            const auto nIdx = neighbors[n];
             if (nIdx == idx) {
                 continue;
             }
