@@ -6,6 +6,8 @@ ElementEntry createWaterElement(const std::string& textureDir) {
     ElementEntry entry{};
     entry.id = 66;
     entry.name = "water";
+    entry.symbol = "H2O";
+    entry.category = ElementCategory::Liquid;
 
     MaterialDef def{};
     def.phase = MaterialPhase::Liquid;

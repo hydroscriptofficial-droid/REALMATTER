@@ -6,6 +6,9 @@ ElementEntry createUraniumElement(const std::string& textureDir) {
     ElementEntry entry{};
     entry.id = 136;
     entry.name = "uranium";
+    entry.symbol = "U-235";
+    entry.category = ElementCategory::Radioactive;
+    entry.atomicNumber = 92;
 
     MaterialDef def{};
     def.phase = MaterialPhase::Radioactive;

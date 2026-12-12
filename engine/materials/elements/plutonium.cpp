@@ -6,6 +6,9 @@ ElementEntry createPlutoniumElement(const std::string& textureDir) {
     ElementEntry entry{};
     entry.id = 137;
     entry.name = "plutonium";
+    entry.symbol = "Pu-239";
+    entry.category = ElementCategory::Radioactive;
+    entry.atomicNumber = 94;
 
     MaterialDef def{};
     def.phase = MaterialPhase::Radioactive;
@@ -28,24 +31,6 @@ ElementEntry createPlutoniumElement(const std::string& textureDir) {
     entry.definition = def;
     entry.texture = loadElementTextureFromFolder(entry.name, textureDir);
     return entry;
-}
-
-std::size_t registerAllModularElements(
-    MaterialTable& table,
-    const std::string& textureDir) {
-    const ElementEntry entries[] = {
-        createWaterElement(textureDir),
-        createUraniumElement(textureDir),
-        createPlutoniumElement(textureDir)
-    };
-
-    std::size_t count = 0;
-    for (const auto& e : entries) {
-        if (table.setMaterial(e.id, e.definition)) {
-            ++count;
-        }
-    }
-    return count;
 }
 
 } // namespace rm::materials::elements

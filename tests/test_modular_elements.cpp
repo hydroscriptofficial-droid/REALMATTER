@@ -6,7 +6,6 @@
 int runModularElementsTests() {
     int failures = 0;
 
-    // 1. ทดสอบโหลดธาตุแยกไฟล์ (water, uranium, plutonium) และไฟล์ .rmtex ของแต่ละตัว
     const auto water = rm::materials::elements::createWaterElement("assets/textures/elements");
     const auto uranium = rm::materials::elements::createUraniumElement("assets/textures/elements");
     const auto plutonium = rm::materials::elements::createPlutoniumElement("assets/textures/elements");
@@ -24,15 +23,24 @@ int runModularElementsTests() {
         ++failures;
     }
 
-    // 2. ทดสอบลงทะเบียนเข้า MaterialTable
-    rm::materials::MaterialTable table;
-    const std::size_t registered = rm::materials::elements::registerAllModularElements(table, "assets/textures/elements");
-    if (registered != 3 || !table.hasCustomMaterial(66) || !table.hasCustomMaterial(136) || !table.hasCustomMaterial(137)) {
-        std::printf("[FAIL] registerAllModularElements did not register all 3 elements\n");
+    const auto chemicals = rm::materials::elements::createPeriodicTableChemicalElements("assets/textures/elements");
+    if (chemicals.size() != 118) {
+        std::printf("[FAIL] expected 118 periodic table elements, got %zu\n", chemicals.size());
+        ++failures;
+    }
+    if (chemicals.front().symbol != "H" || chemicals.front().id != 201 ||
+        chemicals.back().symbol != "Og" || chemicals.back().id != 318) {
+        std::printf("[FAIL] periodic table boundary elements (H=201, Og=318) mismatch\n");
         ++failures;
     }
 
-    // 3. ทดสอบอ่านสีจากไฟล์ .rmtex จริง (พิกัด 0,0 ของ water ต้องเป็น #1E90FFFF)
+    rm::materials::MaterialTable table;
+    const std::size_t registered = rm::materials::elements::registerAllModularElements(table, "assets/textures/elements");
+    if (registered < 140 || !table.hasCustomMaterial(66) || !table.hasCustomMaterial(201) || !table.hasCustomMaterial(318)) {
+        std::printf("[FAIL] registerAllModularElements registered only %zu elements\n", registered);
+        ++failures;
+    }
+
     const rm::materials::TextureRGBA sampledWater =
         rm::materials::resolveElementPixelColor(table, water.id, &water.texture, 0.0f, 0.0f);
     if (sampledWater.r != 0x1E || sampledWater.g != 0x90 || sampledWater.b != 0xFF || sampledWater.a != 0xFF) {
@@ -40,7 +48,6 @@ int runModularElementsTests() {
         ++failures;
     }
 
-    // 4. ทดสอบ Fallback เมื่อไม่มีไฟล์ texture (ต้องกลับไปใช้ sampleTextureColor ของ MaterialTable)
     const rm::materials::ElementTextureData missingTex =
         rm::materials::loadElementTextureFromFolder("nonexistent_element", "assets/textures/elements");
     if (missingTex.isValid()) {

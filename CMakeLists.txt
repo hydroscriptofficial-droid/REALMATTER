@@ -4,8 +4,10 @@ project(REALMATTER VERSION 2.0.0 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
+set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
 option(RM_BUILD_TESTS "Build REALMATTER unit tests" ON)
+option(RM_BUILD_JNI "Build Android JNI shared library" OFF)
 
 add_library(rm_engine STATIC
     engine/core/Version.cpp
@@ -16,6 +18,8 @@ add_library(rm_engine STATIC
     engine/materials/elements/water.cpp
     engine/materials/elements/uranium.cpp
     engine/materials/elements/plutonium.cpp
+    engine/materials/elements/common_elements.cpp
+    engine/materials/elements/chemical_elements.cpp
     engine/particles/ParticlePool.cpp
     engine/simulation/StepRunner.cpp
     engine/grid/SpatialGrid.cpp
@@ -30,6 +34,13 @@ target_include_directories(rm_engine
 
 if(CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
     target_compile_options(rm_engine PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion)
+endif()
+
+if(RM_BUILD_JNI)
+    add_library(realmatter_jni SHARED
+        engine/jni/RealmatterJni.cpp
+    )
+    target_link_libraries(realmatter_jni PRIVATE rm_engine)
 endif()
 
 if(RM_BUILD_TESTS)
