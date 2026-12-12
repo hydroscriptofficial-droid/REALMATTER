@@ -29,12 +29,19 @@ APKSIGNER="${BUILD_TOOLS_DIR}/apksigner"
 
 if [[ -x "${AAPT2}" && -x "${D8}" && -x "${ZIPALIGN}" ]]; then
   "${AAPT2}" compile --dir "${ROOT_DIR}/android_apk/res" -o "${OUT_DIR}/obj"
+
+  ASSETS_ARGS=()
+  if [[ -d "${ROOT_DIR}/assets" ]]; then
+    ASSETS_ARGS=(-A "${ROOT_DIR}/assets")
+  fi
+
   "${AAPT2}" link -o "${OUT_DIR}/base.apk" \
     -I "${PLATFORM_JAR}" \
     --manifest "${ROOT_DIR}/android_apk/AndroidManifest.xml" \
     --min-sdk-version 24 \
     --target-sdk-version 34 \
     --java "${OUT_DIR}/gen" \
+    "${ASSETS_ARGS[@]}" \
     "${OUT_DIR}/obj/"*.flat
 
   mapfile -t JAVA_FILES < <(find "${ROOT_DIR}/android_apk/src" "${OUT_DIR}/gen" -name "*.java")

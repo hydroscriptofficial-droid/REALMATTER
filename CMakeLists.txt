@@ -12,6 +12,10 @@ add_library(rm_engine STATIC
     engine/core/MemoryBudget.cpp
     engine/materials/MaterialTable.cpp
     engine/materials/ElementLoader.cpp
+    engine/materials/ElementTexture.cpp
+    engine/materials/elements/water.cpp
+    engine/materials/elements/uranium.cpp
+    engine/materials/elements/plutonium.cpp
     engine/particles/ParticlePool.cpp
     engine/simulation/StepRunner.cpp
     engine/grid/SpatialGrid.cpp
@@ -37,6 +41,7 @@ if(RM_BUILD_TESTS)
         tests/test_spatial_grid.cpp
         tests/test_material_table.cpp
         tests/test_element_loader.cpp
+        tests/test_modular_elements.cpp
         tests/test_simulation_world.cpp
         tests/test_gui_system.cpp
         tests/test_v1_5_0_features.cpp

@@ -5,6 +5,7 @@ int runParticlePoolTests();
 int runSpatialGridTests();
 int runMaterialTableTests();
 int runElementLoaderTests();
+int runModularElementsTests();
 int runSimulationWorldTests();
 int runGuiSystemTests();
 int runV150FeatureTests();
@@ -18,6 +19,7 @@ int main() {
     failures += runSpatialGridTests();
     failures += runMaterialTableTests();
     failures += runElementLoaderTests();
+    failures += runModularElementsTests();
     failures += runSimulationWorldTests();
     failures += runGuiSystemTests();
     failures += runV150FeatureTests();

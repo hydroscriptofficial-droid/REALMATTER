@@ -1,0 +1,33 @@
+#include "materials/elements/ElementRegistry.hpp"
+
+namespace rm::materials::elements {
+
+ElementEntry createUraniumElement(const std::string& textureDir) {
+    ElementEntry entry{};
+    entry.id = 136;
+    entry.name = "uranium";
+
+    MaterialDef def{};
+    def.phase = MaterialPhase::Radioactive;
+    def.flags = MAT_FLAG_AMBIENT_COOLING | MAT_FLAG_RADIOACTIVE | MAT_FLAG_CAN_FALL | MAT_FLAG_THERMAL_CONDUCTIVE;
+    def.gravityScale = 1.15f;
+    def.drag = 0.02f;
+    def.restitution = 0.1f;
+    def.conductivity = 0.65f;
+    def.ambientCooling = 0.03f;
+    def.collisionRadius = 1.5f;
+    def.meltTemperature = 1405.0f;
+    def.decayRate = 0.18f;
+    def.decayHeatRelease = 22.0f;
+    def.texturePattern = TexturePattern::Speckle;
+    def.textureScale = 4.0f;
+    def.textureSeed = 235u;
+    def.baseColor = TextureRGBA{57, 255, 20, 255};
+    def.accentColor = TextureRGBA{174, 234, 0, 255};
+
+    entry.definition = def;
+    entry.texture = loadElementTextureFromFolder(entry.name, textureDir);
+    return entry;
+}
+
+} // namespace rm::materials::elements
