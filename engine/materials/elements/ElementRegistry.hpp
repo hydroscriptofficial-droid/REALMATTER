@@ -16,7 +16,8 @@ enum class ElementCategory : std::uint8_t {
     Gas = 3,
     Energy = 4,
     Radioactive = 5,
-    Chemical = 6
+    Chemical = 6,
+    Subatomic = 7
 };
 
 struct ElementEntry {
@@ -29,12 +30,18 @@ struct ElementEntry {
     ElementTextureData texture{};
 };
 
-// ธาตุแยกไฟล์หลัก
+// ธาตุแยกไฟล์หลักและอนุภาคนิวเคลียร์
 ElementEntry createWaterElement(const std::string& textureDir = "assets/textures/elements");
 ElementEntry createUraniumElement(const std::string& textureDir = "assets/textures/elements");
 ElementEntry createPlutoniumElement(const std::string& textureDir = "assets/textures/elements");
+ElementEntry createProtonElement(const std::string& textureDir = "assets/textures/elements");
+ElementEntry createNeutronElement(const std::string& textureDir = "assets/textures/elements");
 
-// ชุดธาตุพื้นฐานและสสารทั่วไป (Sand, Fire, Acid, Lava, Ice, Steam, Iron, Gold ฯลฯ)
+// หมวด Radioactive: ครบ 24 ธาตุกัมมันตรังสีและไอโซโทป
+std::vector<ElementEntry> createRadioactiveElements(
+    const std::string& textureDir = "assets/textures/elements");
+
+// ชุดธาตุพื้นฐาน สสารอุตสาหกรรม และพลังงาน (36 ชนิด)
 std::vector<ElementEntry> createCommonSandboxElements(
     const std::string& textureDir = "assets/textures/elements");
 
@@ -42,7 +49,7 @@ std::vector<ElementEntry> createCommonSandboxElements(
 std::vector<ElementEntry> createPeriodicTableChemicalElements(
     const std::string& textureDir = "assets/textures/elements");
 
-// สร้างรายการธาตุทั้งหมด (รวม > 140 ธาตุ)
+// สร้างรายการธาตุทั้งหมด (รวม 181 ธาตุ)
 std::vector<ElementEntry> buildAllModularElements(
     const std::string& textureDir = "assets/textures/elements");
 

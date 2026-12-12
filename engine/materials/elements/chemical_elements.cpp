@@ -209,11 +209,16 @@ std::vector<ElementEntry> createPeriodicTableChemicalElements(const std::string&
 
 std::vector<ElementEntry> buildAllModularElements(const std::string& textureDir) {
     std::vector<ElementEntry> all;
-    all.reserve(145);
+    all.reserve(185);
 
     all.push_back(createWaterElement(textureDir));
-    all.push_back(createUraniumElement(textureDir));
-    all.push_back(createPlutoniumElement(textureDir));
+    all.push_back(createProtonElement(textureDir));
+    all.push_back(createNeutronElement(textureDir));
+
+    auto rads = createRadioactiveElements(textureDir);
+    for (auto& r : rads) {
+        all.push_back(std::move(r));
+    }
 
     auto common = createCommonSandboxElements(textureDir);
     for (auto& c : common) {

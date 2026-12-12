@@ -178,8 +178,8 @@ public class MainActivity extends Activity implements Runnable {
 
         categoryTabRow = new LinearLayout(this);
         categoryTabRow.setOrientation(LinearLayout.HORIZONTAL);
-        String[] catNames = {"All", "Basic", "Solid", "Liquid", "Gas", "Energy", "Radioactive", "Chemical (118)"};
-        int[] catValues = {-1, 0, 1, 2, 3, 4, 5, 6};
+        String[] catNames = {"All (181)", "Subatomic", "Radioactive (24)", "Basic", "Solid", "Liquid", "Gas", "Energy", "Chemical (118)"};
+        int[] catValues = {-1, 7, 5, 0, 1, 2, 3, 4, 6};
         for (int i = 0; i < catNames.length; i++) {
             final int filterVal = catValues[i];
             TextView chip = new TextView(this);

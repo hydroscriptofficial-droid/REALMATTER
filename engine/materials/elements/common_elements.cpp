@@ -31,7 +31,7 @@ ElementEntry makeCommon(
     def.gravityScale = grav;
     def.drag = drag;
     def.restitution = 0.0f;
-    def.conductivity = 0.35f;
+    def.conductivity = 0.40f;
     def.ambientCooling = 0.05f;
     def.spreadForce = spread;
     def.collisionRadius = 0.52f;
@@ -51,16 +51,16 @@ ElementEntry makeCommon(
 
 std::vector<ElementEntry> createCommonSandboxElements(const std::string& textureDir) {
     std::vector<ElementEntry> list;
-    list.reserve(24);
+    list.reserve(36);
 
-    // IDs 151..174
+    // IDs 151..186
     list.push_back(makeCommon(151, "sand", "SND", ElementCategory::Basic, MaterialPhase::Solid,
         MAT_FLAG_AMBIENT_COOLING | MAT_FLAG_CAN_FALL, 1.1f, 0.02f, 2.0f,
         TexturePattern::Speckle, {230, 194, 122, 255}, {207, 164, 85, 255}, textureDir));
 
     list.push_back(makeCommon(152, "fire", "FIR", ElementCategory::Energy, MaterialPhase::Gas,
         MAT_FLAG_AMBIENT_COOLING, -0.55f, 0.08f, 16.0f,
-        TexturePattern::Plasma, {255, 90, 0, 255}, {255, 220, 40, 255}, textureDir, 2.5f));
+        TexturePattern::Plasma, {255, 90, 0, 255}, {255, 220, 40, 255}, textureDir, 2.2f));
 
     list.push_back(makeCommon(153, "acid", "ACD", ElementCategory::Liquid, MaterialPhase::Liquid,
         MAT_FLAG_AMBIENT_COOLING | MAT_FLAG_CAN_FALL | MAT_FLAG_ELECTRIC, 0.95f, 0.03f, 15.0f,
@@ -79,8 +79,8 @@ std::vector<ElementEntry> createCommonSandboxElements(const std::string& texture
         TexturePattern::Foam, {220, 230, 240, 255}, {245, 250, 255, 255}, textureDir, 6.0f));
 
     list.push_back(makeCommon(157, "oil", "OIL", ElementCategory::Liquid, MaterialPhase::Liquid,
-        MAT_FLAG_AMBIENT_COOLING | MAT_FLAG_CAN_FALL, 0.8f, 0.04f, 13.0f,
-        TexturePattern::Striped, {75, 54, 33, 255}, {115, 85, 50, 255}, textureDir));
+        MAT_FLAG_AMBIENT_COOLING | MAT_FLAG_CAN_FALL, 0.8f, 0.04f, 14.0f,
+        TexturePattern::Striped, {95, 68, 42, 255}, {135, 98, 60, 255}, textureDir));
 
     list.push_back(makeCommon(158, "wood", "WOD", ElementCategory::Solid, MaterialPhase::Solid,
         MAT_FLAG_STATIC | MAT_FLAG_WALL, 0.0f, 0.0f, 0.0f,
@@ -92,7 +92,7 @@ std::vector<ElementEntry> createCommonSandboxElements(const std::string& texture
 
     list.push_back(makeCommon(160, "gunpowder", "GNP", ElementCategory::Basic, MaterialPhase::Solid,
         MAT_FLAG_AMBIENT_COOLING | MAT_FLAG_CAN_FALL, 1.05f, 0.02f, 1.5f,
-        TexturePattern::Speckle, {55, 55, 60, 255}, {85, 85, 92, 255}, textureDir));
+        TexturePattern::Speckle, {68, 68, 76, 255}, {100, 100, 110, 255}, textureDir));
 
     list.push_back(makeCommon(161, "glass", "GLS", ElementCategory::Solid, MaterialPhase::Solid,
         MAT_FLAG_STATIC | MAT_FLAG_WALL, 0.0f, 0.0f, 0.0f,
@@ -104,19 +104,19 @@ std::vector<ElementEntry> createCommonSandboxElements(const std::string& texture
 
     list.push_back(makeCommon(163, "mud", "MUD", ElementCategory::Basic, MaterialPhase::Solid,
         MAT_FLAG_AMBIENT_COOLING | MAT_FLAG_CAN_FALL, 1.15f, 0.06f, 3.0f,
-        TexturePattern::Speckle, {92, 64, 51, 255}, {68, 46, 36, 255}, textureDir));
+        TexturePattern::Speckle, {105, 74, 58, 255}, {78, 52, 40, 255}, textureDir));
 
     list.push_back(makeCommon(164, "smoke", "SMK", ElementCategory::Gas, MaterialPhase::Gas,
         MAT_FLAG_AMBIENT_COOLING, -0.3f, 0.06f, 14.0f,
-        TexturePattern::Plasma, {90, 90, 95, 255}, {130, 130, 138, 255}, textureDir, 5.0f));
+        TexturePattern::Plasma, {110, 110, 118, 255}, {145, 145, 155, 255}, textureDir, 4.5f));
 
     list.push_back(makeCommon(165, "ash", "ASH", ElementCategory::Basic, MaterialPhase::Solid,
         MAT_FLAG_AMBIENT_COOLING | MAT_FLAG_CAN_FALL, 0.65f, 0.05f, 3.0f,
         TexturePattern::Speckle, {160, 160, 165, 255}, {120, 120, 125, 255}, textureDir));
 
     list.push_back(makeCommon(166, "plasma", "PLS", ElementCategory::Energy, MaterialPhase::Gas,
-        MAT_FLAG_ELECTRIC, 0.0f, 0.04f, 24.0f,
-        TexturePattern::Plasma, {218, 112, 214, 255}, {138, 43, 226, 255}, textureDir, 1.8f));
+        MAT_FLAG_ELECTRIC | MAT_FLAG_THERMAL_CONDUCTIVE, 0.0f, 0.04f, 24.0f,
+        TexturePattern::Plasma, {218, 112, 214, 255}, {138, 43, 226, 255}, textureDir, 1.6f));
 
     list.push_back(makeCommon(167, "c4", "C-4", ElementCategory::Energy, MaterialPhase::Solid,
         MAT_FLAG_STATIC | MAT_FLAG_WALL, 0.0f, 0.0f, 0.0f,
@@ -148,7 +148,55 @@ std::vector<ElementEntry> createCommonSandboxElements(const std::string& texture
 
     list.push_back(makeCommon(174, "obsidian", "OBS", ElementCategory::Solid, MaterialPhase::Solid,
         MAT_FLAG_STATIC | MAT_FLAG_WALL, 0.0f, 0.0f, 0.0f,
-        TexturePattern::Grid, {42, 27, 61, 255}, {82, 52, 115, 255}, textureDir));
+        TexturePattern::Grid, {62, 42, 88, 255}, {102, 68, 140, 255}, textureDir));
+
+    list.push_back(makeCommon(175, "steel", "STL", ElementCategory::Solid, MaterialPhase::Solid,
+        MAT_FLAG_STATIC | MAT_FLAG_WALL | MAT_FLAG_THERMAL_CONDUCTIVE | MAT_FLAG_ELECTRIC, 0.0f, 0.0f, 0.0f,
+        TexturePattern::Grid, {168, 178, 188, 255}, {120, 130, 140, 255}, textureDir));
+
+    list.push_back(makeCommon(176, "bronze", "BRZ", ElementCategory::Solid, MaterialPhase::Solid,
+        MAT_FLAG_STATIC | MAT_FLAG_WALL | MAT_FLAG_THERMAL_CONDUCTIVE | MAT_FLAG_ELECTRIC, 0.0f, 0.0f, 0.0f,
+        TexturePattern::Grid, {205, 127, 50, 255}, {160, 95, 35, 255}, textureDir));
+
+    list.push_back(makeCommon(177, "brass", "BRS", ElementCategory::Solid, MaterialPhase::Solid,
+        MAT_FLAG_STATIC | MAT_FLAG_WALL | MAT_FLAG_THERMAL_CONDUCTIVE | MAT_FLAG_ELECTRIC, 0.0f, 0.0f, 0.0f,
+        TexturePattern::Grid, {212, 175, 55, 255}, {175, 140, 40, 255}, textureDir));
+
+    list.push_back(makeCommon(178, "charcoal", "CHC", ElementCategory::Basic, MaterialPhase::Solid,
+        MAT_FLAG_AMBIENT_COOLING | MAT_FLAG_CAN_FALL, 0.9f, 0.03f, 1.5f,
+        TexturePattern::Speckle, {54, 54, 58, 255}, {82, 82, 88, 255}, textureDir));
+
+    list.push_back(makeCommon(179, "snow", "SNW", ElementCategory::Basic, MaterialPhase::Solid,
+        MAT_FLAG_AMBIENT_COOLING | MAT_FLAG_CAN_FALL | MAT_FLAG_MELTABLE, 0.55f, 0.06f, 2.0f,
+        TexturePattern::Speckle, {240, 248, 255, 255}, {210, 230, 248, 255}, textureDir));
+
+    list.push_back(makeCommon(180, "clay", "CLY", ElementCategory::Basic, MaterialPhase::Solid,
+        MAT_FLAG_AMBIENT_COOLING | MAT_FLAG_CAN_FALL, 1.1f, 0.04f, 2.0f,
+        TexturePattern::Speckle, {178, 132, 108, 255}, {148, 105, 84, 255}, textureDir));
+
+    list.push_back(makeCommon(181, "brick", "BRK", ElementCategory::Solid, MaterialPhase::Solid,
+        MAT_FLAG_STATIC | MAT_FLAG_WALL, 0.0f, 0.0f, 0.0f,
+        TexturePattern::Grid, {178, 72, 56, 255}, {140, 52, 40, 255}, textureDir));
+
+    list.push_back(makeCommon(182, "rubber", "RBR", ElementCategory::Solid, MaterialPhase::Solid,
+        MAT_FLAG_STATIC | MAT_FLAG_WALL, 0.0f, 0.0f, 0.0f,
+        TexturePattern::Solid, {64, 68, 74, 255}, {48, 52, 58, 255}, textureDir));
+
+    list.push_back(makeCommon(183, "plastic", "PLS2", ElementCategory::Solid, MaterialPhase::Solid,
+        MAT_FLAG_STATIC | MAT_FLAG_WALL, 0.0f, 0.0f, 0.0f,
+        TexturePattern::Solid, {235, 110, 145, 255}, {200, 80, 115, 255}, textureDir));
+
+    list.push_back(makeCommon(184, "ethanol", "ETH", ElementCategory::Liquid, MaterialPhase::Liquid,
+        MAT_FLAG_AMBIENT_COOLING | MAT_FLAG_CAN_FALL, 0.82f, 0.02f, 16.0f,
+        TexturePattern::Foam, {195, 225, 245, 255}, {225, 242, 255, 255}, textureDir));
+
+    list.push_back(makeCommon(185, "ammonia", "NH3", ElementCategory::Gas, MaterialPhase::Gas,
+        MAT_FLAG_AMBIENT_COOLING, -0.35f, 0.04f, 19.0f,
+        TexturePattern::Plasma, {165, 235, 215, 255}, {200, 250, 235, 255}, textureDir));
+
+    list.push_back(makeCommon(186, "thermite", "THM", ElementCategory::Energy, MaterialPhase::Solid,
+        MAT_FLAG_AMBIENT_COOLING | MAT_FLAG_CAN_FALL, 1.25f, 0.02f, 1.5f,
+        TexturePattern::Speckle, {165, 65, 42, 255}, {215, 95, 55, 255}, textureDir));
 
     return list;
 }

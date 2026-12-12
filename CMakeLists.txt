@@ -15,9 +15,13 @@ add_library(rm_engine STATIC
     engine/materials/MaterialTable.cpp
     engine/materials/ElementLoader.cpp
     engine/materials/ElementTexture.cpp
+    engine/materials/ReactionSystem.cpp
     engine/materials/elements/water.cpp
     engine/materials/elements/uranium.cpp
     engine/materials/elements/plutonium.cpp
+    engine/materials/elements/proton.cpp
+    engine/materials/elements/neutron.cpp
+    engine/materials/elements/radioactive_elements.cpp
     engine/materials/elements/common_elements.cpp
     engine/materials/elements/chemical_elements.cpp
     engine/particles/ParticlePool.cpp

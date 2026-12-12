@@ -5,6 +5,7 @@
 #endif
 
 #include "materials/ElementTexture.hpp"
+#include "materials/ReactionSystem.hpp"
 #include "materials/elements/ElementRegistry.hpp"
 #include "simulation/SimulationWorld.hpp"
 #include <algorithm>
@@ -20,6 +21,7 @@ struct EngineContext {
     rm::simulation::SimulationWorld world{};
     std::vector<rm::materials::elements::ElementEntry> catalog{};
     std::unordered_map<rm::materials::MaterialId, std::size_t> idToIndex{};
+    std::uint64_t rngState{0x9E3779B97F4A7C15ULL};
     int width{240};
     int height{136};
     bool ready{false};
@@ -56,7 +58,6 @@ void loadAndroidAssetTextures(AAssetManager* mgr, std::vector<rm::materials::ele
 }
 #endif
 
-// แรงยึดเหนี่ยวและจัดเรียงอนุภาคของเหลว/ผงให้รวมตัวเป็นเนื้อเดียวกันไม่กระจายแยกเม็ด
 void applyCohesionAndSettling(EngineContext& c, float dt) {
     auto& pool = c.world.poolMutable();
     const auto& grid = c.world.grid();
@@ -97,7 +98,6 @@ void applyCohesionAndSettling(EngineContext& c, float dt) {
             const float distSq = dx * dx + dy * dy;
             if (distSq > 0.0001f && distSq < 5.76f) {
                 const float dist = std::sqrt(distSq);
-                // ถ้าห่างเกิน 1.05 พิกเซล ให้ดึงเข้าหากันเบา ๆ เพื่อรวมกลุ่ม
                 if (dist > 1.05f) {
                     const float strength = (dist - 1.05f) / dist;
                     pullX += dx * strength;
@@ -115,16 +115,13 @@ void applyCohesionAndSettling(EngineContext& c, float dt) {
             avgVy *= inv;
 
             if (mat.phase == rm::materials::MaterialPhase::Liquid) {
-                // ของเหลว: ดูดรวมกลุ่ม + ปรับความเร็วให้ไหลไปทางเดียวกัน (Viscosity / Cohesion)
                 p->vx += pullX * 28.0f * dt + (avgVx - p->vx) * 0.25f;
                 p->vy += pullY * 22.0f * dt + (avgVy - p->vy) * 0.20f;
-                // ลดการกระเด้งเมื่ออยู่ติดพื้นล่าง
                 if (p->y >= static_cast<float>(c.height - 3) && p->vy < 0.0f) {
                     p->vy *= 0.2f;
                 }
             } else if (mat.phase == rm::materials::MaterialPhase::Solid ||
                        mat.phase == rm::materials::MaterialPhase::Radioactive) {
-                // ผง/ของแข็งร่วง: ลดการกระเด้งและกองทับกันแน่น
                 p->vx *= 0.85f;
                 if (p->y >= static_cast<float>(c.height - 3) && p->vy < 0.0f) {
                     p->vy = 0.0f;
@@ -185,6 +182,7 @@ Java_com_realmatter_v2_NativeEngine_nativeStep(JNIEnv*, jclass, jfloat dt) {
     }
     const float clampedDt = std::clamp(static_cast<float>(dt), 0.005f, 0.033f);
     c.world.update(static_cast<double>(clampedDt));
+    (void)rm::materials::processAllElementReactions(c.world, clampedDt, c.rngState);
     applyCohesionAndSettling(c, clampedDt);
 }
 
@@ -206,11 +204,15 @@ Java_com_realmatter_v2_NativeEngine_nativeSpawnBrush(
     const auto matId = static_cast<rm::materials::MaterialId>(materialId);
     const auto& matDef = c.world.materials().getMaterial(matId);
     const int r = std::clamp(static_cast<int>(radius), 1, 10);
+    const bool isSubatomic = (matId == 134 || matId == 135);
 
-    // เสกอนุภาคเรียงชิดกันทีละ 1.0 พิกเซล เพื่อไม่ให้เกิดช่องว่างตั้งแต่ตอนเสก
     for (int dy = -r; dy <= r; ++dy) {
         for (int dx = -r; dx <= r; ++dx) {
             if (dx * dx + dy * dy > r * r) {
+                continue;
+            }
+            // ถ้าเป็น proton หรือ neutron ให้ยิงพุ่งออกด้วยความเร็วสูงเพื่อชนทำปฏิกิริยา
+            if (isSubatomic && ((dx + dy) & 1) != 0) {
                 continue;
             }
             const float px = std::floor(static_cast<float>(x)) + static_cast<float>(dx) + 0.5f;
@@ -221,6 +223,12 @@ Java_com_realmatter_v2_NativeEngine_nativeSpawnBrush(
             rm::particles::ParticleSlot slot{};
             slot.x = px;
             slot.y = py;
+            if (isSubatomic) {
+                const std::uint32_t h = static_cast<std::uint32_t>((dx + 17) * 73856093 ^ (dy + 31) * 19349663);
+                const float angle = static_cast<float>(h % 628u) * 0.01f;
+                slot.vx = std::cos(angle) * 75.0f;
+                slot.vy = std::sin(angle) * 75.0f;
+            }
             slot.mass = 1.0f;
             slot.temperature = 293.15f;
             slot.maxLife = matDef.defaultMaxLife;

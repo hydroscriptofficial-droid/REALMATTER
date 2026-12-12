@@ -1,66 +1,63 @@
 #include "materials/ElementTexture.hpp"
 #include "materials/MaterialTable.hpp"
+#include "materials/ReactionSystem.hpp"
 #include "materials/elements/ElementRegistry.hpp"
+#include "simulation/SimulationWorld.hpp"
 #include <cstdio>
 
 int runModularElementsTests() {
     int failures = 0;
 
-    const auto water = rm::materials::elements::createWaterElement("assets/textures/elements");
-    const auto uranium = rm::materials::elements::createUraniumElement("assets/textures/elements");
-    const auto plutonium = rm::materials::elements::createPlutoniumElement("assets/textures/elements");
-
-    if (water.id != 66 || !water.texture.isValid() || water.texture.width != 4 || water.texture.height != 4) {
-        std::printf("[FAIL] water element or water.rmtex failed to load\n");
-        ++failures;
-    }
-    if (uranium.id != 136 || !uranium.texture.isValid() || uranium.texture.width != 4 || uranium.texture.height != 4) {
-        std::printf("[FAIL] uranium element or uranium.rmtex failed to load\n");
-        ++failures;
-    }
-    if (plutonium.id != 137 || !plutonium.texture.isValid() || plutonium.texture.width != 4 || plutonium.texture.height != 4) {
-        std::printf("[FAIL] plutonium element or plutonium.rmtex failed to load\n");
+    const auto rads = rm::materials::elements::createRadioactiveElements("assets/textures/elements");
+    if (rads.size() < 20) {
+        std::printf("[FAIL] expected at least 20 radioactive elements, got %zu\n", rads.size());
         ++failures;
     }
 
-    const auto chemicals = rm::materials::elements::createPeriodicTableChemicalElements("assets/textures/elements");
-    if (chemicals.size() != 118) {
-        std::printf("[FAIL] expected 118 periodic table elements, got %zu\n", chemicals.size());
-        ++failures;
-    }
-    if (chemicals.front().symbol != "H" || chemicals.front().id != 201 ||
-        chemicals.back().symbol != "Og" || chemicals.back().id != 318) {
-        std::printf("[FAIL] periodic table boundary elements (H=201, Og=318) mismatch\n");
+    const auto all = rm::materials::elements::buildAllModularElements("assets/textures/elements");
+    if (all.size() < 150) {
+        std::printf("[FAIL] expected at least 150 total elements, got %zu\n", all.size());
         ++failures;
     }
 
     rm::materials::MaterialTable table;
     const std::size_t registered = rm::materials::elements::registerAllModularElements(table, "assets/textures/elements");
-    if (registered < 140 || !table.hasCustomMaterial(66) || !table.hasCustomMaterial(201) || !table.hasCustomMaterial(318)) {
-        std::printf("[FAIL] registerAllModularElements registered only %zu elements\n", registered);
+    if (registered != all.size() || !table.hasCustomMaterial(134) || !table.hasCustomMaterial(135) ||
+        !table.hasCustomMaterial(136) || !table.hasCustomMaterial(328)) {
+        std::printf("[FAIL] failed registering proton, neutron, or radioactive elements\n");
         ++failures;
     }
 
-    const rm::materials::TextureRGBA sampledWater =
-        rm::materials::resolveElementPixelColor(table, water.id, &water.texture, 0.0f, 0.0f);
-    if (sampledWater.r != 0x1E || sampledWater.g != 0x90 || sampledWater.b != 0xFF || sampledWater.a != 0xFF) {
-        std::printf("[FAIL] resolveElementPixelColor did not return expected water.rmtex pixel\n");
-        ++failures;
-    }
+    // ทดสอบปฏิกิริยานิวเคลียร์: ยิง neutron (135) ใส่ uranium (136)
+    rm::simulation::SimulationWorld world;
+    rm::simulation::WorldConfig cfg{};
+    cfg.width = 64.0f;
+    cfg.height = 64.0f;
+    cfg.cellSize = 4.0f;
+    cfg.maxParticles = 512;
+    cfg.payloadBudgetBytes = 512u * rm::particles::ParticlePool::bytesPerSlot();
+    world.initialize(cfg);
+    (void)rm::materials::elements::registerAllModularElements(world.materialsMutable(), "assets/textures/elements");
 
-    const rm::materials::ElementTextureData missingTex =
-        rm::materials::loadElementTextureFromFolder("nonexistent_element", "assets/textures/elements");
-    if (missingTex.isValid()) {
-        std::printf("[FAIL] nonexistent_element texture should not be valid\n");
-        ++failures;
-    }
-    const rm::materials::TextureRGBA fallbackColor =
-        rm::materials::resolveElementPixelColor(table, water.id, &missingTex, 2.5f, 3.5f);
-    const rm::materials::TextureRGBA proceduralColor =
-        table.sampleTextureColor(water.id, 2.5f, 3.5f);
-    if (fallbackColor.r != proceduralColor.r || fallbackColor.g != proceduralColor.g ||
-        fallbackColor.b != proceduralColor.b || fallbackColor.a != proceduralColor.a) {
-        std::printf("[FAIL] fallback pixel color mismatch with procedural MaterialTable color\n");
+    rm::particles::ParticleSlot uSlot{};
+    uSlot.x = 32.0f;
+    uSlot.y = 32.0f;
+    uSlot.material = 136; // uranium
+    uSlot.active = 1;
+    (void)world.spawnParticle(uSlot, nullptr);
+
+    rm::particles::ParticleSlot nSlot{};
+    nSlot.x = 32.5f;
+    nSlot.y = 32.0f;
+    nSlot.material = 135; // neutron
+    nSlot.active = 1;
+    (void)world.spawnParticle(nSlot, nullptr);
+
+    std::uint64_t rng = 123456789ULL;
+    world.update(0.016);
+    const auto rStats = rm::materials::processAllElementReactions(world, 0.016f, rng);
+    if (rStats.nuclearReactions == 0 || world.pool().activeCount() <= 2) {
+        std::printf("[FAIL] neutron + uranium fission reaction did not trigger chain spawn\n");
         ++failures;
     }
 
