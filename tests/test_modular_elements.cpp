@@ -54,7 +54,7 @@ int runModularElementsTests() {
     (void)world.spawnParticle(nSlot, nullptr);
 
     std::uint64_t rng = 123456789ULL;
-    world.update(0.016);
+    world.update(0.02);
     const auto rStats = rm::materials::processAllElementReactions(world, 0.016f, rng);
     if (rStats.nuclearReactions == 0 || world.pool().activeCount() <= 2) {
         std::printf("[FAIL] neutron + uranium fission reaction did not trigger chain spawn\n");

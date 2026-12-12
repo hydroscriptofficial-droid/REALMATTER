@@ -253,9 +253,28 @@ ReactionStats processAllElementReactions(
             continue;
         }
 
-        // 2. ค้นหาอนุภาคข้างเคียงเพื่อทำปฏิกิริยา
+        // 2. ค้นหาอนุภาคข้างเคียงเพื่อทำปฏิกิริยา (รองรับทั้งจาก SpatialGrid และ fallback กรณี grid ยังไม่ถูก rebuild ในเฟรมนี้)
         const float queryR = (matA == ID_PROTON || matA == ID_NEUTRON) ? 3.5f : 2.1f;
-        const std::size_t nCount = grid.queryRadius(p->x, p->y, queryR, neighbors, 16);
+        std::size_t nCount = 0;
+        if (grid.isConfigured() && grid.totalInsertedThisStep() > 0) {
+            nCount = grid.queryRadius(p->x, p->y, queryR, neighbors, 16);
+        } else {
+            const float queryRSq = queryR * queryR;
+            for (std::size_t j = 0; j < cap && nCount < 16; ++j) {
+                if (j == i) {
+                    continue;
+                }
+                const auto* cand = pool.get(static_cast<rm::particles::SlotIndex>(j));
+                if (cand == nullptr || cand->active == 0) {
+                    continue;
+                }
+                const float dx = cand->x - p->x;
+                const float dy = cand->y - p->y;
+                if (dx * dx + dy * dy <= queryRSq) {
+                    neighbors[nCount++] = static_cast<rm::particles::SlotIndex>(j);
+                }
+            }
+        }
 
         for (std::size_t k = 0; k < nCount; ++k) {
             const auto nIdx = neighbors[k];
