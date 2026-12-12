@@ -59,12 +59,41 @@ TextureRGBA ElementTextureData::sample(float worldX, float worldY) const noexcep
     return pixels[index];
 }
 
+ElementTextureData parseElementTextureText(const std::string& content) {
+    ElementTextureData data{};
+    std::istringstream stream(content);
+    std::string magic;
+    std::uint32_t w = 0;
+    std::uint32_t h = 0;
+    if (!(stream >> magic >> w >> h) || magic != "RMTEX1" || w == 0u || h == 0u || w > 512u || h > 512u) {
+        return ElementTextureData{};
+    }
+
+    const std::size_t total = static_cast<std::size_t>(w) * static_cast<std::size_t>(h);
+    data.width = w;
+    data.height = h;
+    data.pixels.reserve(total);
+
+    std::string token;
+    while (data.pixels.size() < total && (stream >> token)) {
+        TextureRGBA px{};
+        if (!parseHexRGBA(token, px)) {
+            return ElementTextureData{};
+        }
+        data.pixels.push_back(px);
+    }
+
+    if (!data.isValid()) {
+        return ElementTextureData{};
+    }
+    return data;
+}
+
 ElementTextureData loadElementTextureFromFolder(
     const std::string& elementName,
     const std::string& baseDir) {
-    ElementTextureData data{};
     if (elementName.empty()) {
-        return data;
+        return ElementTextureData{};
     }
 
     const std::string paths[2] = {
@@ -82,34 +111,12 @@ ElementTextureData loadElementTextureFromFolder(
     }
 
     if (!file.is_open()) {
-        return data;
-    }
-
-    std::string magic;
-    std::uint32_t w = 0;
-    std::uint32_t h = 0;
-    if (!(file >> magic >> w >> h) || magic != "RMTEX1" || w == 0u || h == 0u || w > 512u || h > 512u) {
         return ElementTextureData{};
     }
 
-    const std::size_t total = static_cast<std::size_t>(w) * static_cast<std::size_t>(h);
-    data.width = w;
-    data.height = h;
-    data.pixels.reserve(total);
-
-    std::string token;
-    while (data.pixels.size() < total && (file >> token)) {
-        TextureRGBA px{};
-        if (!parseHexRGBA(token, px)) {
-            return ElementTextureData{};
-        }
-        data.pixels.push_back(px);
-    }
-
-    if (!data.isValid()) {
-        return ElementTextureData{};
-    }
-    return data;
+    std::ostringstream ss;
+    ss << file.rdbuf();
+    return parseElementTextureText(ss.str());
 }
 
 TextureRGBA resolveElementPixelColor(

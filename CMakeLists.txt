@@ -41,6 +41,9 @@ if(RM_BUILD_JNI)
         engine/jni/RealmatterJni.cpp
     )
     target_link_libraries(realmatter_jni PRIVATE rm_engine)
+    if(ANDROID)
+        target_link_libraries(realmatter_jni PRIVATE android)
+    endif()
 endif()
 
 if(RM_BUILD_TESTS)

@@ -1,10 +1,16 @@
 #include <jni.h>
+#ifdef __ANDROID__
+#include <android/asset_manager.h>
+#include <android/asset_manager_jni.h>
+#endif
+
 #include "materials/ElementTexture.hpp"
 #include "materials/elements/ElementRegistry.hpp"
 #include "simulation/SimulationWorld.hpp"
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
+#include <string>
 #include <unordered_map>
 #include <vector>
 
@@ -14,8 +20,8 @@ struct EngineContext {
     rm::simulation::SimulationWorld world{};
     std::vector<rm::materials::elements::ElementEntry> catalog{};
     std::unordered_map<rm::materials::MaterialId, std::size_t> idToIndex{};
-    int width{160};
-    int height{240};
+    int width{240};
+    int height{136};
     bool ready{false};
 };
 
@@ -24,19 +30,124 @@ EngineContext& ctx() {
     return instance;
 }
 
+#ifdef __ANDROID__
+void loadAndroidAssetTextures(AAssetManager* mgr, std::vector<rm::materials::elements::ElementEntry>& catalog) {
+    if (mgr == nullptr) {
+        return;
+    }
+    for (auto& entry : catalog) {
+        const std::string assetPath = "textures/elements/" + entry.name + ".rmtex";
+        AAsset* asset = AAssetManager_open(mgr, assetPath.c_str(), AASSET_MODE_BUFFER);
+        if (asset != nullptr) {
+            const off_t len = AAsset_getLength(asset);
+            if (len > 0) {
+                std::string text(static_cast<std::size_t>(len), '\0');
+                const int readBytes = AAsset_read(asset, text.data(), static_cast<size_t>(len));
+                if (readBytes > 0) {
+                    auto parsed = rm::materials::parseElementTextureText(text);
+                    if (parsed.isValid()) {
+                        entry.texture = std::move(parsed);
+                    }
+                }
+            }
+            AAsset_close(asset);
+        }
+    }
+}
+#endif
+
+// แรงยึดเหนี่ยวและจัดเรียงอนุภาคของเหลว/ผงให้รวมตัวเป็นเนื้อเดียวกันไม่กระจายแยกเม็ด
+void applyCohesionAndSettling(EngineContext& c, float dt) {
+    auto& pool = c.world.poolMutable();
+    const auto& grid = c.world.grid();
+    const std::size_t cap = pool.capacity();
+
+    std::vector<rm::particles::SlotIndex> neighbors;
+    neighbors.reserve(32);
+
+    for (std::size_t i = 0; i < cap; ++i) {
+        const auto idx = static_cast<rm::particles::SlotIndex>(i);
+        auto* p = pool.getMutable(idx);
+        if (p == nullptr || p->active == 0) {
+            continue;
+        }
+        const auto& mat = c.world.materials().getMaterial(p->material);
+        if ((mat.flags & rm::materials::MAT_FLAG_STATIC) != 0) {
+            continue;
+        }
+
+        neighbors.clear();
+        grid.queryRadius(p->x, p->y, 2.4f, neighbors, 24);
+
+        float pullX = 0.0f;
+        float pullY = 0.0f;
+        float avgVx = 0.0f;
+        float avgVy = 0.0f;
+        int sameCount = 0;
+
+        for (const auto nIdx : neighbors) {
+            if (nIdx == idx) {
+                continue;
+            }
+            const auto* q = pool.get(nIdx);
+            if (q == nullptr || q->active == 0 || q->material != p->material) {
+                continue;
+            }
+            const float dx = q->x - p->x;
+            const float dy = q->y - p->y;
+            const float distSq = dx * dx + dy * dy;
+            if (distSq > 0.0001f && distSq < 5.76f) {
+                const float dist = std::sqrt(distSq);
+                // ถ้าห่างเกิน 1.05 พิกเซล ให้ดึงเข้าหากันเบา ๆ เพื่อรวมกลุ่ม
+                if (dist > 1.05f) {
+                    const float strength = (dist - 1.05f) / dist;
+                    pullX += dx * strength;
+                    pullY += dy * strength;
+                }
+                avgVx += q->vx;
+                avgVy += q->vy;
+                ++sameCount;
+            }
+        }
+
+        if (sameCount > 0) {
+            const float inv = 1.0f / static_cast<float>(sameCount);
+            avgVx *= inv;
+            avgVy *= inv;
+
+            if (mat.phase == rm::materials::MaterialPhase::Liquid) {
+                // ของเหลว: ดูดรวมกลุ่ม + ปรับความเร็วให้ไหลไปทางเดียวกัน (Viscosity / Cohesion)
+                p->vx += pullX * 28.0f * dt + (avgVx - p->vx) * 0.25f;
+                p->vy += pullY * 22.0f * dt + (avgVy - p->vy) * 0.20f;
+                // ลดการกระเด้งเมื่ออยู่ติดพื้นล่าง
+                if (p->y >= static_cast<float>(c.height - 3) && p->vy < 0.0f) {
+                    p->vy *= 0.2f;
+                }
+            } else if (mat.phase == rm::materials::MaterialPhase::Solid ||
+                       mat.phase == rm::materials::MaterialPhase::Radioactive) {
+                // ผง/ของแข็งร่วง: ลดการกระเด้งและกองทับกันแน่น
+                p->vx *= 0.85f;
+                if (p->y >= static_cast<float>(c.height - 3) && p->vy < 0.0f) {
+                    p->vy = 0.0f;
+                }
+            }
+        }
+    }
+}
+
 void ensureInitialized(int width, int height) {
     auto& c = ctx();
-    c.width = std::max(64, width);
+    c.width = std::max(96, width);
     c.height = std::max(64, height);
 
     rm::simulation::WorldConfig cfg{};
     cfg.width = static_cast<float>(c.width);
     cfg.height = static_cast<float>(c.height);
-    cfg.cellSize = 4.0f;
+    cfg.cellSize = 3.0f;
     cfg.maxCellCapacity = 64;
-    cfg.gravityY = 98.0f;
-    cfg.maxParticles = 8192;
-    cfg.payloadBudgetBytes = 8192u * rm::particles::ParticlePool::bytesPerSlot();
+    cfg.gravityY = 120.0f;
+    cfg.maxParticles = 12288;
+    cfg.payloadBudgetBytes = 12288u * rm::particles::ParticlePool::bytesPerSlot();
     cfg.boundsMode = rm::simulation::WorldBoundsMode::ClampBounce;
 
     c.world.initialize(cfg);
@@ -54,8 +165,17 @@ void ensureInitialized(int width, int height) {
 extern "C" {
 
 JNIEXPORT void JNICALL
-Java_com_realmatter_v2_NativeEngine_nativeInit(JNIEnv*, jclass, jint width, jint height) {
+Java_com_realmatter_v2_NativeEngine_nativeInit(JNIEnv* env, jclass, jobject assetManager, jint width, jint height) {
     ensureInitialized(static_cast<int>(width), static_cast<int>(height));
+#ifdef __ANDROID__
+    if (assetManager != nullptr) {
+        AAssetManager* mgr = AAssetManager_fromJava(env, assetManager);
+        loadAndroidAssetTextures(mgr, ctx().catalog);
+    }
+#else
+    (void)env;
+    (void)assetManager;
+#endif
 }
 
 JNIEXPORT void JNICALL
@@ -64,8 +184,9 @@ Java_com_realmatter_v2_NativeEngine_nativeStep(JNIEnv*, jclass, jfloat dt) {
     if (!c.ready) {
         ensureInitialized(c.width, c.height);
     }
-    const double clampedDt = std::clamp(static_cast<double>(dt), 0.001, 0.05);
-    c.world.update(clampedDt);
+    const float clampedDt = std::clamp(static_cast<float>(dt), 0.005f, 0.033f);
+    c.world.update(static_cast<double>(clampedDt));
+    applyCohesionAndSettling(c, clampedDt);
 }
 
 JNIEXPORT void JNICALL
@@ -85,15 +206,16 @@ Java_com_realmatter_v2_NativeEngine_nativeSpawnBrush(
     }
     const auto matId = static_cast<rm::materials::MaterialId>(materialId);
     const auto& matDef = c.world.materials().getMaterial(matId);
-    const int r = std::clamp(static_cast<int>(radius), 1, 12);
+    const int r = std::clamp(static_cast<int>(radius), 1, 10);
 
+    // เสกอนุภาคเรียงชิดกันทีละ 1.0 พิกเซล เพื่อไม่ให้เกิดช่องว่างตั้งแต่ตอนเสก
     for (int dy = -r; dy <= r; ++dy) {
         for (int dx = -r; dx <= r; ++dx) {
             if (dx * dx + dy * dy > r * r) {
                 continue;
             }
-            const float px = static_cast<float>(x) + static_cast<float>(dx) * 1.5f;
-            const float py = static_cast<float>(y) + static_cast<float>(dy) * 1.5f;
+            const float px = std::floor(static_cast<float>(x)) + static_cast<float>(dx) + 0.5f;
+            const float py = std::floor(static_cast<float>(y)) + static_cast<float>(dy) + 0.5f;
             if (px < 1.0f || py < 1.0f || px >= static_cast<float>(c.width - 1) || py >= static_cast<float>(c.height - 1)) {
                 continue;
             }
@@ -148,21 +270,45 @@ Java_com_realmatter_v2_NativeEngine_nativeGetElementCategory(JNIEnv*, jclass, ji
     return static_cast<jint>(c.catalog[idx].category);
 }
 
+JNIEXPORT jint JNICALL
+Java_com_realmatter_v2_NativeEngine_nativeGetElementColor(JNIEnv*, jclass, jint index) {
+    auto& c = ctx();
+    const auto idx = static_cast<std::size_t>(index);
+    if (idx >= c.catalog.size()) {
+        return static_cast<jint>(0xFF888888u);
+    }
+    const auto& col = c.catalog[idx].definition.baseColor;
+    const std::uint32_t argb =
+        (0xFFu << 24) |
+        (static_cast<std::uint32_t>(col.r) << 16) |
+        (static_cast<std::uint32_t>(col.g) << 8) |
+        static_cast<std::uint32_t>(col.b);
+    return static_cast<jint>(argb);
+}
+
 JNIEXPORT jstring JNICALL
-Java_com_realmatter_v2_NativeEngine_nativeGetElementLabel(JNIEnv* env, jclass, jint index) {
+Java_com_realmatter_v2_NativeEngine_nativeGetElementSymbol(JNIEnv* env, jclass, jint index) {
     auto& c = ctx();
     const auto idx = static_cast<std::size_t>(index);
     if (idx >= c.catalog.size()) {
         return env->NewStringUTF("?");
     }
     const auto& e = c.catalog[idx];
-    std::string label;
     if (e.atomicNumber > 0) {
-        label = std::to_string(e.atomicNumber) + ":" + e.symbol + " (" + e.name + ")";
-    } else {
-        label = e.symbol + " (" + e.name + ")";
+        const std::string s = std::to_string(e.atomicNumber) + " " + e.symbol;
+        return env->NewStringUTF(s.c_str());
     }
-    return env->NewStringUTF(label.c_str());
+    return env->NewStringUTF(e.symbol.c_str());
+}
+
+JNIEXPORT jstring JNICALL
+Java_com_realmatter_v2_NativeEngine_nativeGetElementName(JNIEnv* env, jclass, jint index) {
+    auto& c = ctx();
+    const auto idx = static_cast<std::size_t>(index);
+    if (idx >= c.catalog.size()) {
+        return env->NewStringUTF("unknown");
+    }
+    return env->NewStringUTF(c.catalog[idx].name.c_str());
 }
 
 JNIEXPORT void JNICALL
@@ -182,8 +328,7 @@ Java_com_realmatter_v2_NativeEngine_nativeRenderPixels(JNIEnv* env, jclass, jint
         return;
     }
 
-    // พื้นหลังสีเข้ม
-    const jint bg = static_cast<jint>(0xFF10131Au);
+    const jint bg = static_cast<jint>(0xFF0D1117u);
     std::fill(buf, buf + totalPixels, bg);
 
     const std::size_t cap = c.world.pool().capacity();

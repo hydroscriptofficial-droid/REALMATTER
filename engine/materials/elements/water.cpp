@@ -12,13 +12,13 @@ ElementEntry createWaterElement(const std::string& textureDir) {
     MaterialDef def{};
     def.phase = MaterialPhase::Liquid;
     def.flags = MAT_FLAG_AMBIENT_COOLING | MAT_FLAG_CAN_FALL | MAT_FLAG_THERMAL_CONDUCTIVE;
-    def.gravityScale = 0.95f;
-    def.drag = 0.03f;
-    def.restitution = 0.05f;
+    def.gravityScale = 1.0f;
+    def.drag = 0.04f;
+    def.restitution = 0.0f;
     def.conductivity = 0.45f;
     def.ambientCooling = 0.08f;
-    def.spreadForce = 14.0f;
-    def.collisionRadius = 1.2f;
+    def.spreadForce = 18.0f;
+    def.collisionRadius = 0.52f;
     def.freezeTemperature = 273.15f;
     def.meltTemperature = 373.15f;
     def.texturePattern = TexturePattern::Foam;

@@ -13,12 +13,12 @@ ElementEntry createPlutoniumElement(const std::string& textureDir) {
     MaterialDef def{};
     def.phase = MaterialPhase::Radioactive;
     def.flags = MAT_FLAG_AMBIENT_COOLING | MAT_FLAG_RADIOACTIVE | MAT_FLAG_CAN_FALL | MAT_FLAG_THERMAL_CONDUCTIVE;
-    def.gravityScale = 1.2f;
-    def.drag = 0.02f;
-    def.restitution = 0.1f;
+    def.gravityScale = 1.25f;
+    def.drag = 0.03f;
+    def.restitution = 0.0f;
     def.conductivity = 0.7f;
     def.ambientCooling = 0.02f;
-    def.collisionRadius = 1.5f;
+    def.collisionRadius = 0.52f;
     def.meltTemperature = 912.5f;
     def.decayRate = 0.35f;
     def.decayHeatRelease = 38.0f;

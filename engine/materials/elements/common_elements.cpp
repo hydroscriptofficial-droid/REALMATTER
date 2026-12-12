@@ -30,11 +30,11 @@ ElementEntry makeCommon(
     def.flags = flags;
     def.gravityScale = grav;
     def.drag = drag;
-    def.restitution = 0.1f;
+    def.restitution = 0.0f;
     def.conductivity = 0.35f;
     def.ambientCooling = 0.05f;
     def.spreadForce = spread;
-    def.collisionRadius = 1.25f;
+    def.collisionRadius = 0.52f;
     def.defaultMaxLife = maxLife;
     def.texturePattern = pat;
     def.textureScale = 4.0f;

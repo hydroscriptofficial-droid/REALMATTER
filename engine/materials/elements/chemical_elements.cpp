@@ -188,7 +188,7 @@ std::vector<ElementEntry> createPeriodicTableChemicalElements(const std::string&
             def.texturePattern = TexturePattern::Speckle;
         }
 
-        def.collisionRadius = 1.25f;
+        def.collisionRadius = 0.52f;
         def.textureScale = 4.0f;
         def.textureSeed = static_cast<std::uint32_t>(spec.z) * 97u + 13u;
         def.baseColor = TextureRGBA{spec.r, spec.g, spec.b, 255};

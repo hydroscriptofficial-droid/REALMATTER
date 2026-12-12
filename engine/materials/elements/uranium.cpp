@@ -13,12 +13,12 @@ ElementEntry createUraniumElement(const std::string& textureDir) {
     MaterialDef def{};
     def.phase = MaterialPhase::Radioactive;
     def.flags = MAT_FLAG_AMBIENT_COOLING | MAT_FLAG_RADIOACTIVE | MAT_FLAG_CAN_FALL | MAT_FLAG_THERMAL_CONDUCTIVE;
-    def.gravityScale = 1.15f;
-    def.drag = 0.02f;
-    def.restitution = 0.1f;
+    def.gravityScale = 1.2f;
+    def.drag = 0.03f;
+    def.restitution = 0.0f;
     def.conductivity = 0.65f;
     def.ambientCooling = 0.03f;
-    def.collisionRadius = 1.5f;
+    def.collisionRadius = 0.52f;
     def.meltTemperature = 1405.0f;
     def.decayRate = 0.18f;
     def.decayHeatRelease = 22.0f;
