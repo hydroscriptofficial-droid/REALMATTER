@@ -1,10 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Simple APK builder for REALMATTER v2.0.0 (uses Android SDK build-tools/platform + javac/d8/aapt2/apksigner if present)
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 OUT_DIR="${ROOT_DIR}/build-apk"
-rm -rf "${OUT_DIR}/gen" "${OUT_DIR}/obj" "${OUT_DIR}/dex"
+rm -rf "${OUT_DIR}/gen" "${OUT_DIR}/obj" "${OUT_DIR}/dex" "${OUT_DIR}"/*.apk "${OUT_DIR}"/*.idsig
 mkdir -p "${OUT_DIR}/gen" "${OUT_DIR}/obj" "${OUT_DIR}/dex"
 
 echo "[REALMATTER v2.0.0] Simple APK workspace prepared at ${OUT_DIR}"
@@ -33,6 +32,8 @@ if [[ -x "${AAPT2}" && -x "${D8}" && -x "${ZIPALIGN}" ]]; then
   "${AAPT2}" link -o "${OUT_DIR}/base.apk" \
     -I "${PLATFORM_JAR}" \
     --manifest "${ROOT_DIR}/android_apk/AndroidManifest.xml" \
+    --min-sdk-version 24 \
+    --target-sdk-version 34 \
     --java "${OUT_DIR}/gen" \
     "${OUT_DIR}/obj/"*.flat
 
@@ -40,16 +41,23 @@ if [[ -x "${AAPT2}" && -x "${D8}" && -x "${ZIPALIGN}" ]]; then
   javac --release 17 -cp "${PLATFORM_JAR}" -d "${OUT_DIR}/obj" "${JAVA_FILES[@]}"
 
   mapfile -t CLASS_FILES < <(find "${OUT_DIR}/obj" -name "*.class")
-  "${D8}" --lib "${PLATFORM_JAR}" --output "${OUT_DIR}/dex" "${CLASS_FILES[@]}"
+  "${D8}" --lib "${PLATFORM_JAR}" --min-api 24 --output "${OUT_DIR}/dex" "${CLASS_FILES[@]}"
 
   cp "${OUT_DIR}/base.apk" "${OUT_DIR}/unaligned.apk"
   (cd "${OUT_DIR}/dex" && zip -q -u "${OUT_DIR}/unaligned.apk" classes.dex)
   "${ZIPALIGN}" -f -p 4 "${OUT_DIR}/unaligned.apk" "${OUT_DIR}/REALMATTER-v2.0.0-simple.apk"
 
   if [[ -x "${APKSIGNER}" && -f "${OUT_DIR}/debug.keystore" ]]; then
-    "${APKSIGNER}" sign --ks "${OUT_DIR}/debug.keystore" --ks-pass pass:android \
+    "${APKSIGNER}" sign \
+      --v1-signing-enabled true \
+      --v2-signing-enabled true \
+      --v3-signing-enabled true \
+      --ks "${OUT_DIR}/debug.keystore" \
+      --ks-pass pass:android \
       --out "${OUT_DIR}/REALMATTER-v2.0.0-simple-signed.apk" \
       "${OUT_DIR}/REALMATTER-v2.0.0-simple.apk"
+    "${APKSIGNER}" verify "${OUT_DIR}/REALMATTER-v2.0.0-simple-signed.apk"
+    rm -f "${OUT_DIR}/base.apk" "${OUT_DIR}/unaligned.apk" "${OUT_DIR}/REALMATTER-v2.0.0-simple.apk" "${OUT_DIR}"/*.idsig
   fi
   echo "[REALMATTER v2.0.0] Simple APK built in ${OUT_DIR}"
 else

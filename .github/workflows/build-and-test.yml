@@ -47,4 +47,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: REALMATTER-v2.0.0-simple-apk
-          path: build-apk/*.apk
+          path: build-apk/REALMATTER-v2.0.0-simple-signed.apk

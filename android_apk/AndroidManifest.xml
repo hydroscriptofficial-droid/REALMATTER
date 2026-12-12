@@ -4,8 +4,12 @@
     android:versionCode="200"
     android:versionName="2.0.0">
 
+    <uses-sdk
+        android:minSdkVersion="24"
+        android:targetSdkVersion="34" />
+
     <application
-        android:label="REALMATTER v2.0.0"
+        android:label="@string/app_name"
         android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen">
         <activity
             android:name=".MainActivity"
