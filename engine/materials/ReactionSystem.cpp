@@ -254,7 +254,7 @@ ReactionStats processAllElementReactions(
         }
 
         // 2. ค้นหาอนุภาคข้างเคียงเพื่อทำปฏิกิริยา
-        const float queryR = (matA == ID_PROTON || matA == ID_NEUTRON) ? 2.8f : 2.1f;
+        const float queryR = (matA == ID_PROTON || matA == ID_NEUTRON) ? 3.5f : 2.1f;
         const std::size_t nCount = grid.queryRadius(p->x, p->y, queryR, neighbors, 16);
 
         for (std::size_t k = 0; k < nCount; ++k) {
@@ -297,8 +297,9 @@ ReactionStats processAllElementReactions(
                 p->life = 0.0f;
                 p->temperature += 1200.0f;
 
-                // แตกตัวให้นิวตรอนเพิ่ม 2 ตัวเพื่อเกิดปฏิกิริยาลูกโซ่ (Chain Reaction)
-                for (int nSpawn = 0; nSpawn < 2; ++nSpawn) {
+                // เชื้อเพลิงฟิสไซล์หลัก (U-235, Pu-239) แตกตัวให้นิวตรอนลูกโซ่ 3 ตัว ส่วนไอโซโทปอื่นให้ 2 ตัว
+                const int chainNeutrons = (matB == ID_URANIUM || matB == ID_PLUTONIUM) ? 3 : 2;
+                for (int nSpawn = 0; nSpawn < chainNeutrons; ++nSpawn) {
                     const float angle = randSigned(rngState) * 3.14159f;
                     const float speed = 55.0f + static_cast<float>(nextRand(rngState) % 40u);
                     spawnSecondary(world, ID_NEUTRON,
@@ -351,6 +352,16 @@ ReactionStats processAllElementReactions(
                 q->material = ID_HYDROGEN;
                 q->temperature += 750.0f;
                 triggerBlastWave(world, p->x, p->y, 11.0f, 90.0f, 280.0f);
+                ++stats.chemicalReactions;
+                break;
+            }
+
+            // === D2. แคลเซียม (Ca) + น้ำ/กรด -> ก๊าซไฮโดรเจน + ความร้อน ===
+            if (matA == ID_CALCIUM && (matB == ID_WATER || matB == ID_ACID)) {
+                q->material = ID_HYDROGEN;
+                q->temperature += 350.0f;
+                p->material = ID_SALT;
+                p->temperature += 350.0f;
                 ++stats.chemicalReactions;
                 break;
             }

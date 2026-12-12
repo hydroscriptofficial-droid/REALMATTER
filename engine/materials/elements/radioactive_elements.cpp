@@ -73,7 +73,8 @@ std::vector<ElementEntry> createRadioactiveElements(const std::string& textureDi
         def.spreadForce = (spec.phase == MaterialPhase::Gas) ? 18.0f : 2.0f;
         def.collisionRadius = 0.52f;
         def.meltTemperature = spec.meltTemp;
-        def.decayRate = spec.decayRate;
+        def.decayRate = spec.decayRate * 0.03f;
+        def.decayToMaterial = 282;
         def.decayHeatRelease = spec.heatRelease;
         def.texturePattern = (spec.phase == MaterialPhase::Gas) ? TexturePattern::Plasma : TexturePattern::Speckle;
         def.textureScale = 4.0f;

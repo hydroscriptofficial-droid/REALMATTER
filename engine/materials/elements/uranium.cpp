@@ -20,7 +20,8 @@ ElementEntry createUraniumElement(const std::string& textureDir) {
     def.ambientCooling = 0.03f;
     def.collisionRadius = 0.52f;
     def.meltTemperature = 1405.0f;
-    def.decayRate = 0.18f;
+    def.decayRate = 0.008f;
+    def.decayToMaterial = 282;
     def.decayHeatRelease = 22.0f;
     def.texturePattern = TexturePattern::Speckle;
     def.textureScale = 4.0f;

@@ -20,7 +20,8 @@ ElementEntry createPlutoniumElement(const std::string& textureDir) {
     def.ambientCooling = 0.02f;
     def.collisionRadius = 0.52f;
     def.meltTemperature = 912.5f;
-    def.decayRate = 0.35f;
+    def.decayRate = 0.012f;
+    def.decayToMaterial = 282;
     def.decayHeatRelease = 38.0f;
     def.texturePattern = TexturePattern::Plasma;
     def.textureScale = 4.0f;

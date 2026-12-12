@@ -14,10 +14,10 @@ ElementEntry createNeutronElement(const std::string& textureDir) {
     def.flags = MAT_FLAG_THERMAL_CONDUCTIVE;
     def.gravityScale = 0.0f;
     def.drag = 0.002f;
-    def.restitution = 0.98f;
+    def.restitution = 0.20f;
     def.conductivity = 0.85f;
     def.ambientCooling = 0.01f;
-    def.spreadForce = 40.0f;
+    def.spreadForce = 12.0f;
     def.collisionRadius = 0.50f;
     def.electricCharge = 0.0f;
     def.defaultMaxLife = 9.0f;

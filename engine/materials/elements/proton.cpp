@@ -15,10 +15,10 @@ ElementEntry createProtonElement(const std::string& textureDir) {
     def.flags = MAT_FLAG_ELECTRIC | MAT_FLAG_THERMAL_CONDUCTIVE;
     def.gravityScale = 0.0f;
     def.drag = 0.005f;
-    def.restitution = 0.95f;
+    def.restitution = 0.20f;
     def.conductivity = 0.9f;
     def.ambientCooling = 0.01f;
-    def.spreadForce = 35.0f;
+    def.spreadForce = 12.0f;
     def.collisionRadius = 0.50f;
     def.electricCharge = 1.0f;
     def.electricConductivity = 1.0f;
